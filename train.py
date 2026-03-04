@@ -15,10 +15,27 @@ from model import SimpleNet
 with open('config.yaml', 'r') as f:
     config = yaml.safe_load(f)
 
-# Standard input normalization for CIFAR-10
-transform = transforms.Compose([
-    transforms.ToTensor(), # Convert PIL image to PyTorch Tensor and normalize to [0, 1]
-    transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)) # Mean and Standard Deviation of the CIFAR-10 dataset
+# CIFAR-10 mean/std (standard)
+CIFAR10_MEAN = (0.4914, 0.4822, 0.4465) #those numbers represent the intensity of the red, green, and blue channels after analyzuing l CIFAR10 dataset
+CIFAR10_STD  = (0.2470, 0.2435, 0.2616) #adde b3ad aan l mean la kl channel
+
+#Augmentation and normalization for training
+train_transform = transforms.Compose([
+    transforms.RandomCrop(32, padding=4),
+    transforms.RandomHorizontalFlip(),
+    transforms.ToTensor(),
+    transforms.Normalize(CIFAR10_MEAN, CIFAR10_STD),
+])
+
+'''
+normalization ONLY for testing and Val
+ma badna augmentation laenno l tests lezim ychoufo
+w yaamlo testing aal actual pics mech rand
+'''
+
+test_transform = transforms.Compose([
+    transforms.ToTensor(),
+    transforms.Normalize(CIFAR10_MEAN, CIFAR10_STD),
 ])
 
 def get_loaders():
@@ -31,13 +48,13 @@ def get_loaders():
         root=config['paths']['train_dir'],
         train=True,
         download=True,
-        transform=transform
+        transform=train_transform
     )
     dataset_test = datasets.CIFAR10(
         root=config['paths']['test_dir'],
         train=False,
         download=True,
-        transform=transform
+        transform=test_transform
     )
 
     # Split train into train/val (e.g., 90% train, 10% val)
@@ -46,6 +63,9 @@ def get_loaders():
     n_val = int(n_total * val_split)
     n_train = n_total - n_val
     dataset_train, dataset_val = random_split(dataset_train_full, [n_train, n_val])
+
+    # Set test transform for validation set
+    dataset_val.dataset.transform = test_transform
 
     dataloader_train = DataLoader(
         dataset_train,
