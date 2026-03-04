@@ -6,8 +6,8 @@ hyperparameters:
   momentum: 0.9 #adde l gradients bi asro aal next udpdate. bt se3id l gradient descent tdall bi nafs l useful direction
   weight_decay: 0.0005 #bi 3e2ib v big weights, model memos training data. helps preventing overfitting, keeps weights smaller and simpler.
 
-  num_workers: 8 #CPU processes lli b hadroulo l data lal GPU
-  val_split: 0.1 #how much of the training data to use for validation. 10% was very small.
+  num_workers: 4 #CPU processes lli b hadroulo l data lal GPU
+  val_split: 0.1 #how much of the training data to use for validation.
 
 paths:
   train_dir: 'data/cifar10/train'

@@ -7,6 +7,8 @@ import torch.optim as optim
 from torch.utils.data import DataLoader, random_split
 from torchvision import datasets, transforms
 
+torch.backends.cudnn.benchmark = True
+#CUDA benchmarks (byef7as) different conv algorithms, bi na2e l asraa
 import os
 
 from model import SimpleNet
@@ -66,24 +68,38 @@ def get_loaders():
 
     # Set test transform for validation set
     dataset_val.dataset.transform = test_transform
+    nw = config['hyperparameters']['num_workers']
+
+    common = dict(
+        num_workers=nw,
+        pin_memory=True, 
+        #batches are stored in pinned CPU memory kermel yrou7o aal GPU asraa 
+        persistent_workers=(nw > 0),
+        #Keeps DataLoader workers alive between epochs instead of recreating them
+        prefetch_factor=2 if nw > 0 else None,
+        #Each worker preloads batches ahead of time.
+    )
+    common = {k: v for k, v in common.items() if v is not None}
 
     dataloader_train = DataLoader(
         dataset_train,
         batch_size=config['hyperparameters']['batch_size'],
         shuffle=True,
-        num_workers=config['hyperparameters']['num_workers']
+        drop_last=True,
+        #drops ekhir batch esa kenit azghar mnl batch size 
+        **common
     )
     dataloader_val = DataLoader(
         dataset_val,
         batch_size=config['hyperparameters']['batch_size'],
         shuffle=False,
-        num_workers=config['hyperparameters']['num_workers']
+        **common
     )
     dataloader_test = DataLoader(
         dataset_test,
         batch_size=config['hyperparameters']['batch_size'],
         shuffle=False,
-        num_workers=config['hyperparameters']['num_workers']
+        **common
     )
     return dataloader_train, dataloader_val, dataloader_test
 
@@ -119,7 +135,9 @@ def train(model, dataloader_train, dataloader_val, criterion, optimizer, schedul
             unit="batch"
         ) as progress_bar:
             for i, (inputs, labels) in enumerate(progress_bar):
-                inputs, labels = inputs.to(device), labels.to(device)
+                inputs = inputs.to(device, non_blocking=True)
+                labels = labels.to(device, non_blocking=True)
+                #non_blocking bestaamela bi khalle l transfr CPU GPU ykoun async
                 optimizer.zero_grad()
                 outputs = model(inputs)
                 loss = criterion(outputs, labels)
