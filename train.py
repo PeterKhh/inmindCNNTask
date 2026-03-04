@@ -107,7 +107,7 @@ def evaluate(model, dataloader, criterion, device):
     return avg_loss, accuracy
 
 
-def train(model, dataloader_train, dataloader_val, criterion, optimizer, device):
+def train(model, dataloader_train, dataloader_val, criterion, optimizer, scheduler, device):
     model.train()
     epochs = config['hyperparameters']['epochs']
     for epoch in range(epochs):
@@ -131,6 +131,7 @@ def train(model, dataloader_train, dataloader_val, criterion, optimizer, device)
         avg_train_loss = running_loss / len(dataloader_train)
         val_loss, val_acc = evaluate(model, dataloader_val, criterion, device)
         print(f"Epoch {epoch+1} finished. Train loss: {avg_train_loss:.3f} | Val loss: {val_loss:.3f} | Val acc: {val_acc:.2f}%")
+        scheduler.step()
     print('Finished Training')
 
 
@@ -168,10 +169,22 @@ def main():
     optimizer = optim.SGD(
         model.parameters(),
         lr=config['hyperparameters']['lr'],
-        momentum=config['hyperparameters']['momentum']
+        momentum=config['hyperparameters']['momentum'],
+        weight_decay=config['hyperparameters']['weight_decay'], #penalizes large w
+        nesterov=True #look ahead before changing the direction of the gradient
     )
 
-    train(model, dataloader_train, dataloader_val, criterion, optimizer, device)
+    '''
+    we added a scheduler to the optimizer to change the learning rate dynamically during training
+    bi ballich high baaden bi sir yenzal laenno bas ykoun 3ale bel awwal byetaallam b seraa bas 
+    men 3ouz nwatti bel ekhir kermel ysir aam yaaamil fine tuning bas mech enno ktir yba3id
+    '''
+    scheduler = optim.lr_scheduler.CosineAnnealingLR(
+        optimizer,
+        T_max=config['hyperparameters']['epochs'] #used so that lr keeps gradually decresaing aa kl l epochs
+    ) 
+
+    train(model, dataloader_train, dataloader_val, criterion, optimizer, scheduler, device)
     test_loss, test_acc = evaluate(model, dataloader_test, criterion, device)
     print(f'Test loss: {test_loss:.3f} | Test acc: {test_acc:.2f}%')
 
