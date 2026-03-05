@@ -4,7 +4,7 @@ from tqdm import tqdm
 import torch
 import torch.nn as nn
 import torch.optim as optim
-from torch.utils.data import DataLoader, random_split
+from torch.utils.data import DataLoader, random_split, Subset
 from torchvision import datasets, transforms
 
 torch.backends.cudnn.benchmark = True
@@ -52,6 +52,14 @@ def get_loaders():
         download=True,
         transform=train_transform
     )
+
+    dataset_val_full = datasets.CIFAR10(
+        root=config['paths']['train_dir'],
+        train=True,
+        download=False,              
+        transform=test_transform    
+    )
+
     dataset_test = datasets.CIFAR10(
         root=config['paths']['test_dir'],
         train=False,
@@ -64,10 +72,17 @@ def get_loaders():
     n_total = len(dataset_train_full)
     n_val = int(n_total * val_split)
     n_train = n_total - n_val
-    dataset_train, dataset_val = random_split(dataset_train_full, [n_train, n_val])
+
+
+    g = torch.Generator().manual_seed(42)  # reproducible split
+    perm = torch.randperm(n_total, generator=g).tolist()
+    train_idx = perm[:n_train]
+    val_idx = perm[n_train:]
+
+    dataset_train = Subset(dataset_train_full, train_idx)
+    dataset_val = Subset(dataset_val_full, val_idx)
 
     # Set test transform for validation set
-    dataset_val.dataset.transform = test_transform
     nw = config['hyperparameters']['num_workers']
 
     common = dict(
@@ -141,7 +156,15 @@ def train(model, dataloader_train, dataloader_val, criterion, optimizer, schedul
                 optimizer.zero_grad()
                 outputs = model(inputs)
                 loss = criterion(outputs, labels)
+                #NaN Detector   
+                if not torch.isfinite(loss):
+                    print(f"[STOP] Non-finite loss at epoch={epoch+1}, batch={i+1}, loss={loss.item()}")
+                    print("LR:", optimizer.param_groups[0]["lr"])
+                    # Check if outputs contain NaN/Inf (debug)
+                    print("outputs finite:", torch.isfinite(outputs).all().item())
+                    return
                 loss.backward()
+                torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=5.0)
                 optimizer.step()
                 running_loss += loss.item()
                 avg_loss = running_loss / (i + 1)
