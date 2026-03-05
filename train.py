@@ -11,7 +11,7 @@ torch.backends.cudnn.benchmark = True
 #CUDA benchmarks (byef7as) different conv algorithms, bi na2e l asraa
 import os
 
-from model import SimpleNet
+from model import build_model
 
 # Load config (YAML for easy editing)
 with open('config.yaml', 'r') as f:
@@ -178,7 +178,7 @@ def main():
     dataloader_train, dataloader_val, dataloader_test = get_loaders()
 
     # Create the neural network and move it to the selected device
-    model = SimpleNet().to(device)
+    model = build_model(num_classes=10).to(device)
 
     # Define the loss function (cross-entropy for classification)
     criterion = nn.CrossEntropyLoss()
