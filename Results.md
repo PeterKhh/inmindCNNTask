@@ -18,7 +18,9 @@ Fixed a bug in splits, used clipping
 
 # Step 3:
 
-### +% test accuracy
+### +4.74% test accuracy
+
+Better training recipe
 
 # Step 4:
 
