@@ -154,6 +154,41 @@ def evaluate(model, dataloader, criterion, device):
     return avg_loss, accuracy
 
 
+import numpy as np
+
+
+def mixup_data(x, y, alpha=1.0):
+    """
+    Applies MixUp augmentation.
+
+    x: batch of images
+    y: batch of labels
+    alpha: controls strength of mixing
+
+    Returns:
+        mixed images
+        labels_a
+        labels_b
+        lambda coefficient
+    """
+
+    if alpha > 0:
+        lam = np.random.beta(alpha, alpha)
+    else:
+        lam = 1
+
+    batch_size = x.size()[0] #128
+
+    # random shuffle of the batch
+    index = torch.randperm(batch_size).to(x.device) #random permutation for the batch
+
+    mixed_x = lam * x + (1 - lam) * x[index, :]  #every image becomes a blend of two different images
+
+    y_a = y
+    y_b = y[index]
+
+    return mixed_x, y_a, y_b, lam
+
 def train(model, dataloader_train, dataloader_val, criterion, optimizer, scheduler, device):
     model.train()
     epochs = config['hyperparameters']['epochs']
@@ -170,8 +205,10 @@ def train(model, dataloader_train, dataloader_val, criterion, optimizer, schedul
                 labels = labels.to(device, non_blocking=True)
                 #non_blocking bestaamela bi khalle l transfr CPU GPU ykoun async
                 optimizer.zero_grad()
+                inputs, targets_a, targets_b, lam = mixup_data(inputs, labels)
                 outputs = model(inputs)
-                loss = criterion(outputs, labels)
+                loss = lam * criterion(outputs, targets_a) + (1 - lam) * criterion(outputs, targets_b)
+                #^applying same to2sime tabaa l souwar aal loss calc (Weighted loss)^
                 #NaN Detector   
                 if not torch.isfinite(loss):
                     print(f"[STOP] Non-finite loss at epoch={epoch+1}, batch={i+1}, loss={loss.item()}")
