@@ -24,5 +24,11 @@ Better training recipe
 
 # Step 4:
 
-### +% test accuracy
+### +3.02% test accuracy
+
+Random Augments 
+
+# Step 5:
+
+### +1.04% test accuracy
 
