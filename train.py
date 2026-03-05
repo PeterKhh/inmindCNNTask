@@ -13,6 +13,18 @@ import os
 
 from model import build_model
 
+import random
+import numpy as np
+
+#seeding kermel kell run ybalcho bnafs l mahhal. runs byetsarrafo amost identically ke marra
+def set_seed(seed=42):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
+
+set_seed(42)
+
 # Load config (YAML for easy editing)
 with open('config.yaml', 'r') as f:
     config = yaml.safe_load(f)
@@ -226,6 +238,7 @@ def main():
     warmup_epochs = 5
     total_epochs = config['hyperparameters']['epochs']
 
+
     cosine = optim.lr_scheduler.CosineAnnealingLR(
         optimizer,
         T_max=total_epochs - warmup_epochs
@@ -243,7 +256,6 @@ def main():
         milestones=[warmup_epochs]
     )
 
-    
 
     train(model, dataloader_train, dataloader_val, criterion, optimizer, scheduler, device)
     test_loss, test_acc = evaluate(model, dataloader_test, criterion, device)
