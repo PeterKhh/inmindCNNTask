@@ -1,8 +1,8 @@
 hyperparameters:
-  epochs: 50 #kam marra byemroue aal training dataset. 10 was very small 
+  epochs: 200 #kam marra byemroue aal training dataset. 10 was very small 
   batch_size: 128 #aadad l images processed bi nafs l waet. 
 
-  lr: 0.005 #learning rate, adde byetghayyaro l weights bseraa
+  lr: 0.1 #learning rate, adde byetghayyaro l weights bseraa
   momentum: 0.9 #adde l gradients bi asro aal next udpdate. bt se3id l gradient descent tdall bi nafs l useful direction
   weight_decay: 0.0005 #bi 3e2ib v big weights, model memos training data. helps preventing overfitting, keeps weights smaller and simpler.
 
