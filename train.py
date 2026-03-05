@@ -37,6 +37,10 @@ CIFAR10_STD  = (0.2470, 0.2435, 0.2616) #adde b3ad aan l mean la kl channel
 train_transform = transforms.Compose([
     transforms.RandomCrop(32, padding=4),
     transforms.RandomHorizontalFlip(),
+
+    # btaamil random augmentation operations
+    transforms.RandAugment(num_ops=2, magnitude=9),
+
     transforms.ToTensor(),
     transforms.Normalize(CIFAR10_MEAN, CIFAR10_STD),
 ])
