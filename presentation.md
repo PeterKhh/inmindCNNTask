@@ -78,7 +78,7 @@ Benefits:
 
 # Step 2b — Training Stability Fix
 
-### +21.14% accuracy
+### +21.12% accuracy
 
 A critical bug was discovered in the **dataset split logic**.
 
@@ -119,7 +119,7 @@ This allowed the network to converge properly.
 
 # Step 4 — Stronger Augmentation
 
-### +3.02% accuracy
+### +2.01% accuracy
 
 Added **RandAugment**.
 
@@ -136,7 +136,7 @@ This increases data diversity and improves generalization.
 
 # Step 5 — MixUp Regularization
 
-### +1.04% accuracy
+### +1.03% accuracy
 
 MixUp trains the model using **combinations of images**.
 
@@ -158,13 +158,14 @@ Benefits:
 # Experiment Results
 
 
-| Run   | Description              | Accuracy   |
-| ----- | ------------------------ | ---------- |
-| Run 1 | Baseline (Colab)         | **62.44%** |
-| Run 2 | Pipeline improvements    | **63.56%** |
-| Run 3 | ResNet18 architecture    | **66.58%** |
-| Run 4 | Fixed split bug          | **87.70%** |
-| Run 5 | Improved training recipe | **92.44%** |
+| Run   | Description               | Accuracy   |
+| ----- | ------------------------- | ---------- |
+| Run 1 | Baseline (Colab)          | **62.44%** |
+| Run 2 | Pipeline improvements     | **63.56%** |
+| Run 3 | ResNet18 architecture     | **66.58%** |
+| Run 4 | Fixed split bug           | **87.70%** |
+| Run 5 | Improved training recipe  | **92.44%** |
+| Run 6 | Mixup and random augments | **95.48%** |
 
 
 ---
@@ -182,7 +183,7 @@ Through systematic improvements in:
 the model accuracy improved from:
 
 ```
-62.44% → 92.44%
+62.44% → 95.05%
 ```
 
 This demonstrates the impact of **proper training practices and debugging in deep learning systems**.
