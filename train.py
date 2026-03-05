@@ -216,7 +216,9 @@ def main():
     model = build_model(num_classes=10).to(device)
 
     # Define the loss function (cross-entropy for classification)
-    criterion = nn.CrossEntropyLoss()
+    #I added lable smoothing la ma sir ktir confident bi ajwebto w reduces overfitting
+    #it distributes a small portion of probability to other classes
+    criterion = nn.CrossEntropyLoss(label_smoothing=0.1)
 
     # Define the optimizer (SGD with learning rate and momentum from config)
     optimizer = optim.SGD(
