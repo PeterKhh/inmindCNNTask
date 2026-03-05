@@ -16,7 +16,7 @@ from model import build_model
 import random
 import numpy as np
 
-#seeding kermel kell run ybalcho bnafs l mahhal. runs byetsarrafo amost identically ke marra
+#seeding kermel kell run ybalcho bnafs l mahhal. runs byetsarrafo almost identically ke marra
 def set_seed(seed=42):
     random.seed(seed)
     np.random.seed(seed)
