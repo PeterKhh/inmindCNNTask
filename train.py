@@ -220,10 +220,30 @@ def main():
     bi ballich high baaden bi sir yenzal laenno bas ykoun 3ale bel awwal byetaallam b seraa bas 
     men 3ouz nwatti bel ekhir kermel ysir aam yaaamil fine tuning bas mech enno ktir yba3id
     '''
-    scheduler = optim.lr_scheduler.CosineAnnealingLR(
+    # Warmup + Cosine scheduler:
+    # - first 5 epochs: LR increases linearly from 0 -> base_lr
+    # - remaining epochs: cosine annealing down to ~0
+    warmup_epochs = 5
+    total_epochs = config['hyperparameters']['epochs']
+
+    cosine = optim.lr_scheduler.CosineAnnealingLR(
         optimizer,
-        T_max=config['hyperparameters']['epochs'] #used so that lr keeps gradually decresaing aa kl l epochs
-    ) 
+        T_max=total_epochs - warmup_epochs
+    )
+
+    warmup = optim.lr_scheduler.LinearLR(
+        optimizer,
+        start_factor=1e-3,   # start at 0.1% of base LR
+        total_iters=warmup_epochs
+    )
+
+    scheduler = optim.lr_scheduler.SequentialLR(
+        optimizer,
+        schedulers=[warmup, cosine],
+        milestones=[warmup_epochs]
+    )
+
+    
 
     train(model, dataloader_train, dataloader_val, criterion, optimizer, scheduler, device)
     test_loss, test_acc = evaluate(model, dataloader_test, criterion, device)
